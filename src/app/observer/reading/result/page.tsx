@@ -47,7 +47,7 @@ export default function ReadingResultPage() {
       </header>
       <BindReadingToWallet reading={reading} />
       <nav>
-        <Link href="/observer">Recalculate</Link>
+        <Link href="/observer">Back to Zero</Link>
       </nav>
     </main>
   );

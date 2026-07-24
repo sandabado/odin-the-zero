@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BIRTH_PROFILE_STORAGE_KEY } from "@/lib/birth-profile";
 
 export const PENDING_READING_KEY = "wholebody:pending-dodecanic-reading";
+export const PENDING_COORDINATES_KEY = "wholebody:pending-birth-coordinates";
 
 export type ReadingApplication = {
   house: number;
@@ -20,7 +22,13 @@ export type ReadingApplication = {
   };
 };
 
-export function DodecaReadingForm() {
+export type BirthCoordinates = ReadingApplication["birthData"];
+
+export function DodecaReadingForm({
+  onBeforeNavigate,
+}: {
+  onBeforeNavigate?: () => Promise<void> | void;
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
@@ -37,58 +45,72 @@ export function DodecaReadingForm() {
     setCalculating(true);
 
     try {
-      const response = await fetch("/api/reading/calculate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      window.sessionStorage.setItem(
+        PENDING_COORDINATES_KEY,
+        JSON.stringify(birthData),
+      );
+      window.sessionStorage.setItem(
+        BIRTH_PROFILE_STORAGE_KEY,
+        JSON.stringify({
           birthDate: birthData.date,
           birthTime: birthData.time,
-          birthLocation: birthData.location,
+          birthTimeKnown: true,
+          birthPlace: birthData.location,
         }),
-      });
-      const data = (await response.json()) as {
-        error?: string;
-        reading?: Omit<ReadingApplication, "birthData">;
-      };
-      if (!response.ok || !data.reading) {
-        throw new Error(data.error || "Your reading could not be calculated.");
-      }
-
-      const application: ReadingApplication = { ...data.reading, birthData };
-      window.sessionStorage.setItem(PENDING_READING_KEY, JSON.stringify(application));
-      router.push("/observer/reading/result");
+      );
+      await onBeforeNavigate?.();
+      router.push("/observer/reading");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Your reading could not be calculated.");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Your coordinates could not be prepared.",
+      );
       setCalculating(false);
     }
   }
 
   return (
-    <form className="observer-reading-form" onSubmit={submit}>
-      <header>
-        <span>Private coordinates</span>
-        <h2>See your Whole Body</h2>
-        <p>Your birth coordinates are processed for this response and retained only in this browser.</p>
-      </header>
+    <form className="zero-birth-form" onSubmit={submit}>
+      <p className="zero-form-kicker">The soul application</p>
+      <h2>Enter your coordinates.</h2>
+      <p className="zero-form-intro">
+        Date, time, and place. The fixed point from which your Whole Body
+        unfolds.
+      </p>
       <label>
-        <span>Birth date <b>Required</b></span>
-        <input name="birthDate" type="date" required max={new Date().toISOString().slice(0, 10)} />
+        <span>When were you born?</span>
+        <input
+          name="birthDate"
+          type="date"
+          required
+          max={new Date().toISOString().slice(0, 10)}
+        />
       </label>
-      <div>
-        <label>
-          <span>Birth time <b>Required</b></span>
-          <input name="birthTime" type="time" required />
-        </label>
-        <label>
-          <span>Birth place <b>Required</b></span>
-          <input name="birthLocation" placeholder="City, region, country" type="text" required maxLength={160} autoComplete="address-level2" />
-        </label>
-      </div>
+      <label>
+        <span>At what time?</span>
+        <input name="birthTime" type="time" required />
+      </label>
+      <label>
+        <span>Where?</span>
+        <input
+          name="birthLocation"
+          placeholder="City, region, country"
+          type="text"
+          required
+          maxLength={160}
+          autoComplete="address-level2"
+        />
+      </label>
       <button disabled={calculating} type="submit">
         {calculating ? "Entering…" : "Enter"}
       </button>
-      {error && <p className="observer-form-error" role="alert">{error}</p>}
-      <small>No email · No account · No server-side birth record</small>
+      {error && (
+        <p className="observer-form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <small>Private in this browser · No email · No password</small>
     </form>
   );
 }

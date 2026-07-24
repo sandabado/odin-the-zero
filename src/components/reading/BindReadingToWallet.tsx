@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
 import { getAddress } from "viem";
@@ -141,8 +142,7 @@ export function BindReadingToWallet({ reading }: { reading: ReadingApplication }
         <p>House {reading.house} · {reading.archetype} is cryptographically claimed by this wallet.</p>
         <code>{boundAddress}</code>
         <div className="wallet-next-actions">
-          <a href="/observer/account">Open your account →</a>
-          <a href={`/pillars/${reading.pillar.toLowerCase()}`}>Begin in {reading.pillar} →</a>
+          <Link href="/observer/account">Continue to Account →</Link>
         </div>
         <small>Public identity saved · Private birth coordinates stay in this browser</small>
       </section>

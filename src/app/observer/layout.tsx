@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PortalLayout } from "@/components/shared/PortalLayout";
 import "./design-system.css";
 import "./observer-source.css";
 import "./observer.css";
@@ -10,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function ObserverLayout({ children }: { children: React.ReactNode }) {
-  return <PortalLayout>{children}</PortalLayout>;
+  return (
+    <div className="observer-shell">
+      <div className="observer-portal-content">{children}</div>
+    </div>
+  );
 }

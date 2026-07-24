@@ -199,15 +199,11 @@ export function GuildMembership() {
       </section>
 
       <aside className="observer-guild-reading mt-6 border border-[#34303e] bg-[#0d0c12]/80 p-6 text-center">
-        <p className="text-sm leading-6 text-[#96909e]">
-          Haven&apos;t decoded your House yet? Start with the private reading
-          before you enter the network.
-        </p>
         <Link
-          href="/observer/reading"
-          className="mt-4 inline-block font-mono text-[10px] uppercase tracking-[0.13em] text-[#b8adf2] transition hover:text-white"
+          href="/observer/account"
+          className="inline-block font-mono text-[10px] uppercase tracking-[0.13em] text-[#b8adf2] transition hover:text-white"
         >
-          Take the Dodecanic reading →
+          ← Back to Account
         </Link>
       </aside>
     </main>

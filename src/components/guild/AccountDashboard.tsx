@@ -187,7 +187,6 @@ export function AccountDashboard({
           <span>Account verification required</span>
           <h2>Bind your public reading.</h2>
           <p>{error}</p>
-          <Link href="/observer/reading">Take or bind a reading →</Link>
           <button
             className="observer-account-retry"
             type="button"
@@ -236,7 +235,6 @@ export function AccountDashboard({
             Your public result appears here after you verify its wallet claim.
             Birth coordinates remain private in your browser.
           </p>
-          <Link href="/observer/reading">Take the Dodecanic reading →</Link>
         </section>
       )}
 
@@ -284,28 +282,30 @@ export function AccountDashboard({
               Membership status is populated only by verified Stripe webhook
               events.
             </p>
-            <Link href="/observer/guild">Join the Guild →</Link>
           </section>
         )
       ) : null}
 
-      <nav className="observer-account-actions" aria-label="Account actions">
-        <Link href="/observer/quincunx">
-          <span>Living instrument</span>
-          <strong>Open the Quincunx →</strong>
+      <nav className="observer-account-actions" aria-label="ØDIN account navigation">
+        <Link href="/observer">
+          <span>Origin</span>
+          <strong>Return to the Zero →</strong>
         </Link>
-        {!membershipIsActive ? (
-          <Link href="/observer/guild">
-            <span>Membership</span>
-            <strong>Enter the Guild →</strong>
+        {account?.reading ? (
+          <Link href="/observer/quincunx">
+            <span>Living instrument</span>
+            <strong>Open the Quincunx →</strong>
           </Link>
-        ) : (
-          <Link href="/observer">
-            <span>Observer OS</span>
-            <strong>Return to the field →</strong>
-          </Link>
-        )}
+        ) : null}
+        <Link href="/observer/guild">
+          <span>Membership</span>
+          <strong>{membershipIsActive ? "View the Guild →" : "Enter the Guild →"}</strong>
+        </Link>
       </nav>
+
+      <footer className="observer-account-exit">
+        <a href="https://wholebody.earth">← Return to the world</a>
+      </footer>
     </main>
   );
 }

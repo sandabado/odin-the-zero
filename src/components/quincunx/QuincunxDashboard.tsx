@@ -5,7 +5,6 @@ import { LivingDodecahedron } from "@/components/quincunx/LivingDodecahedron";
 import { HouseSpectrum } from "@/components/houses/HouseSpectrum";
 import { CurrentSkyPanel } from "@/components/CurrentSkyPanel";
 import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useObserverTelemetry } from "@/hooks/useObserverTelemetry";
 import { BIRTH_PROFILE_STORAGE_KEY, formatBirthTime, isBirthProfile, type BirthProfile } from "@/lib/birth-profile";
 import { runDodecanicCycle } from "@/lib/dodecanic-observer";
@@ -111,8 +110,12 @@ export function QuincunxDashboard() {
 
   return (
     <main className="app-shell field-site">
-      <SiteHeader
-        utility={(
+      <header className="topbar has-utility observer-field-header">
+        <div className="observer-field-identity" aria-label="ØDIN living field">
+          <span aria-hidden="true">Ø</span>
+          <strong>ØDIN</strong>
+        </div>
+        <div className="topbar-utility">
           <form
             className="nav-prompt"
             aria-label="Living field prompt"
@@ -140,8 +143,8 @@ export function QuincunxDashboard() {
               </button>
             </div>
           </form>
-        )}
-      />
+        </div>
+      </header>
 
       <section className="field-viewport" aria-label="Living dodecahedral field">
         <div className="field-identity" role="status" aria-live="polite" aria-atomic="true">
@@ -249,7 +252,7 @@ export function QuincunxDashboard() {
               {activeShelf === "profile" && (
                 <NatalProfilePanel
                   profile={birthProfile}
-                  onEditProfile={() => window.location.assign("/")}
+                  onEditProfile={() => window.location.assign("/observer")}
                 />
               )}
               {activeShelf === "now" && <CurrentSkyPanel profile={birthProfile} />}
