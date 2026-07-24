@@ -1,56 +1,114 @@
-import { ReadingHero } from "@/components/reading/ReadingHero";
+"use client";
 
-export default async function ReadingPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ checkout?: string }>;
-}) {
-  const { checkout } = await searchParams;
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  PENDING_COORDINATES_KEY,
+  PENDING_READING_KEY,
+  type BirthCoordinates,
+  type ReadingApplication,
+} from "@/components/reading/DodecaReadingForm";
 
+type CalculationResponse = {
+  error?: string;
+  reading?: Omit<ReadingApplication, "birthData">;
+};
+
+function isBirthCoordinates(value: unknown): value is BirthCoordinates {
+  if (!value || typeof value !== "object") return false;
+  const coordinates = value as Partial<BirthCoordinates>;
   return (
-    <main className="relative overflow-hidden bg-[#120710] px-5 py-7 sm:px-6 md:py-10">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[48rem] bg-[radial-gradient(ellipse_at_52%_0%,rgba(255,121,191,.24),transparent_42%),radial-gradient(ellipse_at_0%_32%,rgba(255,73,164,.12),transparent_29%),radial-gradient(ellipse_at_100%_35%,rgba(255,184,220,.1),transparent_30%)]"
-      />
-      <div className="relative mx-auto max-w-[1200px]">
-        <ReadingHero checkout={checkout} />
-
-        <section className="mt-16 border-t border-mercury/85 pt-10 sm:mt-20 sm:pt-14">
-          <div className="grid gap-8 lg:grid-cols-[.76fr_1.24fr] lg:items-end">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[.2em] text-press">
-                The output
-              </p>
-              <h2 className="mt-3 max-w-md font-display text-3xl leading-tight text-bone sm:text-4xl">
-                A passport for the work in front of you.
-              </h2>
-            </div>
-            <blockquote className="border-l-2 border-press pl-5 font-display text-xl leading-8 text-bone/90 sm:text-2xl">
-              “This is different because it doesn&apos;t stop at diagnosis. It
-              sends you to work.”
-              <footer className="mt-3 font-mono text-[10px] uppercase tracking-[.14em] text-ghost">
-                Alana B. · Whole Body member
-              </footer>
-            </blockquote>
-          </div>
-          <div className="mt-9 grid gap-px border border-mercury bg-mercury md:grid-cols-3">
-            <Outcome number="01" title="Your lead body" text="The dominant pattern in your chart and the quality it asks you to steward." />
-            <Outcome number="02" title="A five-body matrix" text="A clear visual of your mental, physical, emotional, spiritual, and ethereal field." />
-            <Outcome number="03" title="One next practice" text="A focused way to return to yourself and make the pattern useful in daily life." />
-          </div>
-        </section>
-      </div>
-    </main>
+    typeof coordinates.date === "string" &&
+    typeof coordinates.time === "string" &&
+    typeof coordinates.location === "string" &&
+    Boolean(
+      coordinates.date.trim() &&
+        coordinates.time.trim() &&
+        coordinates.location.trim(),
+    )
   );
 }
 
-function Outcome({ number, title, text }: { number: string; title: string; text: string }) {
+export default function ObserverReadingPage() {
+  const router = useRouter();
+  const started = useRef(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const controller = new AbortController();
+
+    async function calculate() {
+      try {
+        const stored = window.sessionStorage.getItem(PENDING_COORDINATES_KEY);
+        const parsed: unknown = stored ? JSON.parse(stored) : null;
+        if (!isBirthCoordinates(parsed)) {
+          throw new Error(
+            "No private birth coordinates were found for this session.",
+          );
+        }
+
+        const response = await fetch("/api/reading/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            birthDate: parsed.date,
+            birthTime: parsed.time,
+            birthLocation: parsed.location,
+          }),
+          signal: controller.signal,
+        });
+        const data = (await response.json()) as CalculationResponse;
+        if (!response.ok || !data.reading) {
+          throw new Error(
+            data.error || "Your reading could not be calculated.",
+          );
+        }
+
+        const application: ReadingApplication = {
+          ...data.reading,
+          birthData: parsed,
+        };
+        window.sessionStorage.setItem(
+          PENDING_READING_KEY,
+          JSON.stringify(application),
+        );
+        window.sessionStorage.removeItem(PENDING_COORDINATES_KEY);
+        router.replace("/reading/result");
+      } catch (reason) {
+        if (controller.signal.aborted) return;
+        setError(
+          reason instanceof Error
+            ? reason.message
+            : "Your reading could not be calculated.",
+        );
+      }
+    }
+
+    void calculate();
+    return () => controller.abort();
+  }, [router]);
+
+  if (error) {
+    return (
+      <main className="observer-processing is-error">
+        <p>The field did not resolve.</p>
+        <h1>Return to the Zero.</h1>
+        <span>{error}</span>
+        <Link href="/">Back to Zero</Link>
+      </main>
+    );
+  }
+
   return (
-    <article className="bg-carbon p-6 sm:p-7">
-      <p className="font-mono text-[10px] tracking-[.17em] text-press">{number}</p>
-      <h3 className="mt-5 font-display text-2xl text-bone">{title}</h3>
-      <p className="mt-3 max-w-sm text-sm leading-6 text-ghost">{text}</p>
-    </article>
+    <main className="observer-processing" aria-live="polite">
+      <div className="observer-processing-zero" aria-hidden="true">
+        Ø
+      </div>
+      <p>Resolving your coordinates</p>
+      <span>Date · time · place · House</span>
+    </main>
   );
 }

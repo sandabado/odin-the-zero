@@ -19,7 +19,6 @@ type WalletSessionPayload = {
 function walletSessionKey() {
   const secret =
     process.env.WALLET_SESSION_SECRET ??
-    process.env.NEXTAUTH_SECRET ??
     process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!secret) {

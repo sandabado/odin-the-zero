@@ -18,7 +18,7 @@ export const requireAuth = cache(async () => {
   } = await supabase.auth.getUser();
 
   if (error || !user) {
-    redirect("/observer/login");
+    redirect("/login");
   }
 
   return user;

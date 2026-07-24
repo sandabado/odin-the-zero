@@ -1,12 +1,12 @@
-# Whole Body OS — Phase 2 backend contract
+# ØDIN — Phase 2 backend contract
 
-Phase 1 deliberately consolidates public content and visual structure without
-presenting unfinished operational systems as live.
+Phase 1 establishes the standalone birthgate, wallet-bound reading, Guild,
+administrator console, and living Observer field.
 
 ## Agreed implementation order
 
 1. Supabase Auth and one cross-domain identity
-2. Unified PostgreSQL data model and Row Level Security
+2. Unified Supabase PostgreSQL data model and Row Level Security
 3. Observer scoring using the minimum current score across every dimension
 4. Stripe payments with Feed First enforcement inside database transactions
 5. Contracts and Triangle Protocol validation
@@ -34,9 +34,6 @@ presenting unfinished operational systems as live.
 
 ## Schema review required before migration
 
-The supplied Prisma v3 draft is product direction, not yet a runnable migration.
-Before adoption it needs relation fixes, explicit role-model ownership, typed OS
-layer enums, order-to-user relations, complete reverse relations, and a database
-constraint strategy for one active Quincunx assignment per position.
-
-The current working schema remains untouched until this review is complete.
+Schema changes must arrive as reviewed Supabase migrations with explicit Row
+Level Security policies, database constraints, and rollback notes. No client
+may write privileged Observer, membership, or administrator state directly.

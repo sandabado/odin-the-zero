@@ -1,5 +1,5 @@
 {
-  "name": "@wholebody/ephemeris-service",
+  "name": "@odin/ephemeris-service",
   "version": "0.1.0",
   "private": true,
   "type": "module",

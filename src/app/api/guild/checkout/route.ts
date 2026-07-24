@@ -118,8 +118,8 @@ async function createGuildCheckout(
         wallet_address: walletAddress,
       },
     },
-    success_url: `${appUrl(request)}/observer/account?membership=active`,
-    cancel_url: `${appUrl(request)}/observer/guild`,
+    success_url: `${appUrl(request)}/account?membership=active`,
+    cancel_url: `${appUrl(request)}/guild`,
   });
 
   if (!session.url) {

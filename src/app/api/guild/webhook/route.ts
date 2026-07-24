@@ -363,9 +363,7 @@ async function releaseEventClaim(admin: AdminClient, eventId: string) {
 
 export async function POST(request: NextRequest) {
   const signature = request.headers.get("stripe-signature");
-  const webhookSecret =
-    process.env.STRIPE_GUILD_WEBHOOK_SECRET ||
-    process.env.STRIPE_WEBHOOK_SECRET;
+  const webhookSecret = process.env.STRIPE_GUILD_WEBHOOK_SECRET;
 
   if (!signature) {
     return NextResponse.json(

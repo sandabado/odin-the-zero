@@ -200,7 +200,7 @@ export function GuildMembership() {
 
       <aside className="observer-guild-reading mt-6 border border-[#34303e] bg-[#0d0c12]/80 p-6 text-center">
         <Link
-          href="/observer/account"
+          href="/account"
           className="inline-block font-mono text-[10px] uppercase tracking-[0.13em] text-[#b8adf2] transition hover:text-white"
         >
           ← Back to Account

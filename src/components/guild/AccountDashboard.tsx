@@ -74,7 +74,7 @@ export function AccountDashboard({
       setError(null);
 
       try {
-        const response = await fetch("/api/observer/account", {
+        const response = await fetch("/api/reading/bind", {
           cache: "no-store",
           credentials: "same-origin",
           signal: controller.signal,
@@ -287,17 +287,17 @@ export function AccountDashboard({
       ) : null}
 
       <nav className="observer-account-actions" aria-label="ØDIN account navigation">
-        <Link href="/observer">
+        <Link href="/">
           <span>Origin</span>
           <strong>Return to the Zero →</strong>
         </Link>
         {account?.reading ? (
-          <Link href="/observer/quincunx">
+          <Link href="/quincunx">
             <span>Living instrument</span>
             <strong>Open the Quincunx →</strong>
           </Link>
         ) : null}
-        <Link href="/observer/guild">
+        <Link href="/guild">
           <span>Membership</span>
           <strong>{membershipIsActive ? "View the Guild →" : "Enter the Guild →"}</strong>
         </Link>

@@ -31,7 +31,7 @@ export default function ReadingResultPage() {
       <main className="observer-result-page is-empty">
         <h1>No reading found.</h1>
         <p>Your private result may have expired with this browser session.</p>
-        <Link href="/observer">Enter your birth coordinates →</Link>
+        <Link href="/">Enter your birth coordinates →</Link>
       </main>
     );
   }
@@ -47,7 +47,7 @@ export default function ReadingResultPage() {
       </header>
       <BindReadingToWallet reading={reading} />
       <nav>
-        <Link href="/observer">Back to Zero</Link>
+        <Link href="/">Back to Zero</Link>
       </nav>
     </main>
   );

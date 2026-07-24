@@ -252,7 +252,7 @@ export function QuincunxDashboard() {
               {activeShelf === "profile" && (
                 <NatalProfilePanel
                   profile={birthProfile}
-                  onEditProfile={() => window.location.assign("/observer")}
+                  onEditProfile={() => window.location.assign("/")}
                 />
               )}
               {activeShelf === "now" && <CurrentSkyPanel profile={birthProfile} />}

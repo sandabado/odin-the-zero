@@ -4,8 +4,7 @@ import Stripe from "stripe";
 let stripeClient: Stripe | null = null;
 
 export function getStripeClient() {
-  const key =
-    process.env.STRIPE_SECRET_KEY || process.env.STRIPE_RESTRICTED_KEY;
+  const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error("Stripe payments are not configured.");
   stripeClient ??= new Stripe(key, { apiVersion: "2026-06-24.dahlia" });
   return stripeClient;

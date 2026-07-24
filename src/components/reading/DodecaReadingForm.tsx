@@ -59,7 +59,7 @@ export function DodecaReadingForm({
         }),
       );
       await onBeforeNavigate?.();
-      router.push("/observer/reading");
+      router.push("/reading");
     } catch (caught) {
       setError(
         caught instanceof Error

@@ -86,7 +86,7 @@ export function useObserverTelemetry(liveResult: CycleResult) {
 
   const refetch = useCallback(async (signal?: AbortSignal) => {
     try {
-      const response = await fetch("/api/observer/telemetry?limit=50", {
+      const response = await fetch("/api/telemetry?limit=50", {
         cache: "no-store",
         signal,
       });

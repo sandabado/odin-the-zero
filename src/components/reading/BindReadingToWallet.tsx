@@ -55,8 +55,10 @@ export function BindReadingToWallet({ reading }: { reading: ReadingApplication }
 
     try {
       const signingAddress = getAddress(address);
-      const nonceResponse = await fetch("/api/reading/bind/nonce", {
+      const nonceResponse = await fetch("/api/reading/bind", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "nonce" }),
         cache: "no-store",
       });
       const nonceData = (await nonceResponse.json()) as { nonce?: string; expiresAt?: string };
@@ -142,7 +144,7 @@ export function BindReadingToWallet({ reading }: { reading: ReadingApplication }
         <p>House {reading.house} · {reading.archetype} is cryptographically claimed by this wallet.</p>
         <code>{boundAddress}</code>
         <div className="wallet-next-actions">
-          <Link href="/observer/account">Continue to Account →</Link>
+          <Link href="/account">Continue to Account →</Link>
         </div>
         <small>Public identity saved · Private birth coordinates stay in this browser</small>
       </section>

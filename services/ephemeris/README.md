@@ -1,6 +1,7 @@
-# Whole Body Ephemeris Service
+# ØDIN Ephemeris Service
 
-Server-only Swiss Ephemeris calculation service for Whole Body Design readings. It exposes one authenticated, uncached endpoint and never stores birth data.
+Server-only Swiss Ephemeris calculation service for ØDIN readings. It exposes
+one authenticated, uncached endpoint and never stores birth data.
 
 ## Before deployment
 
@@ -29,7 +30,7 @@ Vercel Services project. The frontend receives a private, deployment-aware
 | --- | --- | --- |
 | `NODE_ENV` | Yes | Set to `production`. Production refuses to start without an API key. |
 | `EPHEMERIS_API_KEY` | Yes | Long random secret required on every `/natal` request. |
-| `ALLOWED_ORIGINS` | Yes | Comma-separated browser origins, e.g. `https://wholebody.earth,https://www.wholebody.earth`. |
+| `ALLOWED_ORIGINS` | Yes | Comma-separated browser origins, e.g. `https://odin.wholebody.earth`. |
 | `PORT` | No | Defaults to `8787`. Most hosts set this automatically. |
 
 Configure the shared project environment:

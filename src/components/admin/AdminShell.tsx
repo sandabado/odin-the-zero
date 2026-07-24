@@ -34,13 +34,13 @@ type AdminMembership = {
 };
 
 const ADMIN_NAVIGATION = [
-  { label: "Dashboard", href: "/observer/admin" },
-  { label: "Readings", href: "/observer/admin/readings" },
-  { label: "Members", href: "/observer/admin/members" },
-  { label: "People", href: "/observer/admin/people" },
-  { label: "Content", href: "/observer/admin/content" },
-  { label: "Finance", href: "/observer/admin/finance" },
-  { label: "Media", href: "/observer/admin/media" },
+  { label: "Dashboard", href: "/admin" },
+  { label: "Readings", href: "/admin#readings" },
+  { label: "Members", href: "/admin#members" },
+  { label: "People", href: "/admin#people" },
+  { label: "Content", href: "/admin#content" },
+  { label: "Finance", href: "/admin#members" },
+  { label: "Media", href: "/admin#content" },
 ] as const;
 
 function truncateWallet(address: string) {
@@ -87,7 +87,7 @@ export function AdminShell({
       const supabase = createSupabaseBrowserClient();
       const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw error;
-      router.replace("/observer/login");
+      router.replace("/login");
       router.refresh();
     } catch {
       setLogoutError("Logout failed. Please try again.");
@@ -127,8 +127,8 @@ export function AdminShell({
             ))}
           </nav>
           <nav aria-label="ØDIN navigation">
-            <Link href="/observer/quincunx">Quincunx</Link>
-            <Link href="/observer">The Zero</Link>
+            <Link href="/quincunx">Quincunx</Link>
+            <Link href="/">The Zero</Link>
             <a href="https://wholebody.earth">wholebody.earth ↗</a>
           </nav>
         </aside>
@@ -160,11 +160,11 @@ export function AdminShell({
               <span>Active members</span>
               <strong>{stats.activeMembers.toLocaleString("en-US")}</strong>
             </article>
-            <article>
+            <article id="people">
               <span>People</span>
               <strong>{stats.totalPeople.toLocaleString("en-US")}</strong>
             </article>
-            <article>
+            <article id="content">
               <span>Published</span>
               <strong>{stats.publishedContent.toLocaleString("en-US")}</strong>
             </article>
@@ -175,6 +175,7 @@ export function AdminShell({
           </section>
 
           <section
+            id="readings"
             className="observer-admin-data-section"
             aria-labelledby="recent-readings-title"
           >
@@ -215,6 +216,7 @@ export function AdminShell({
           </section>
 
           <section
+            id="members"
             className="observer-admin-data-section"
             aria-labelledby="recent-members-title"
           >

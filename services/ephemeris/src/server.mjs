@@ -5,7 +5,7 @@ import { normalizeServicePath } from "./routing.mjs";
 
 const port = Number(process.env.PORT || 8787);
 const apiKey = process.env.EPHEMERIS_API_KEY || "";
-const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS || "http://localhost:3001,https://wholebody.earth,https://www.wholebody.earth").split(",").map((origin) => origin.trim()).filter(Boolean));
+const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS || "http://localhost:3000,https://odin.wholebody.earth").split(",").map((origin) => origin.trim()).filter(Boolean));
 const rateWindows = new Map();
 const RATE_LIMIT = 120;
 const RATE_WINDOW_MS = 10 * 60_000;
@@ -75,7 +75,7 @@ const server = createServer((request, response) => {
   }
 
   if (pathname === "/health") {
-    send(response, request, 200, { status: "ok", service: "wholebody-ephemeris", engine: "swisseph-1.2.2" });
+    send(response, request, 200, { status: "ok", service: "odin-ephemeris", engine: "swisseph-1.2.2" });
     return;
   }
 
@@ -104,5 +104,5 @@ const server = createServer((request, response) => {
 });
 
 server.listen(port, "0.0.0.0", () => {
-  console.log(`Whole Body Ephemeris listening on ${port}`);
+  console.log(`ØDIN Ephemeris listening on ${port}`);
 });

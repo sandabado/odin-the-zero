@@ -7,12 +7,10 @@ subscription. The application does not collect card or wallet-payment details.
 
 Configure these values in the deployment environment, never in source:
 
-- `STRIPE_SECRET_KEY` — server-side Stripe key. `STRIPE_RESTRICTED_KEY` remains
-  supported for the existing consultation checkout.
+- `STRIPE_SECRET_KEY` — server-side Stripe key.
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — reserved for Stripe.js integrations.
   The current hosted redirect does not require it.
 - `STRIPE_GUILD_WEBHOOK_SECRET` — signing secret for `/api/guild/webhook`.
-  The route falls back to `STRIPE_WEBHOOK_SECRET` for single-endpoint setups.
 - `NEXT_PUBLIC_APP_URL` — canonical origin used for Checkout return URLs.
 
 Register the Guild webhook endpoint for:
@@ -21,9 +19,8 @@ Register the Guild webhook endpoint for:
 - `customer.subscription.updated`
 - `customer.subscription.deleted`
 
-The Phase 1 webhook verifies and logs these events. Phase 2 must persist
-subscription state in Prisma before membership status is used for authorization.
-The `?membership=active` return parameter is presentation state, not proof of an
+The webhook verifies each event and persists membership state in Supabase. The
+`?membership=active` return parameter is presentation state, not proof of an
 active subscription.
 
 ## Stablecoin availability
