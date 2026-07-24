@@ -25,6 +25,7 @@ export default function NavStack() {
     };
   }, [menuOpen]);
 
+  if (pathname === "/observer" || pathname.startsWith("/observer/")) return null;
   if (pathname === "/") return <EarthNavigation />;
 
   return (

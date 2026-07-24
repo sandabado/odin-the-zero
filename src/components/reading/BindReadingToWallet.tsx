@@ -122,7 +122,6 @@ export function BindReadingToWallet({ reading }: { reading: ReadingApplication }
         <code>{boundAddress}</code>
         <div className="wallet-next-actions">
           <a href={`/pillars/${reading.pillar.toLowerCase()}`}>Begin in {reading.pillar} →</a>
-          <a href="/observer/quincunx">View Living Quincunx →</a>
         </div>
         <small>This Phase 1 binding is verified but stored only in this browser.</small>
       </section>

@@ -6,18 +6,9 @@ import "./observer.css";
 
 export const metadata: Metadata = {
   title: "ØDIN Observer OS",
-  description: "System coherence, twelve Houses, quincunx visualization, and Dodecanic readings.",
+  description: "Enter your birth coordinates and see your Whole Body.",
 };
 
 export default function ObserverLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <PortalLayout
-      title="ØDIN"
-      description="Observer OS — System coherence, 12 Houses, quincunx visualization, Dodecanic readings"
-      domain="dodeca.life"
-      accentColor="border-purple-500/20"
-    >
-      {children}
-    </PortalLayout>
-  );
+  return <PortalLayout>{children}</PortalLayout>;
 }

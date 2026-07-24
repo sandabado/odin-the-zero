@@ -67,7 +67,7 @@ export function DodecaReadingForm() {
     <form className="observer-reading-form" onSubmit={submit}>
       <header>
         <span>Private coordinates</span>
-        <h2>The Whole Body Design Reading</h2>
+        <h2>See your Whole Body</h2>
         <p>Your birth coordinates are processed for this response and retained only in this browser.</p>
       </header>
       <label>
@@ -76,16 +76,16 @@ export function DodecaReadingForm() {
       </label>
       <div>
         <label>
-          <span>Birth time <em>Optional</em></span>
-          <input name="birthTime" type="time" />
+          <span>Birth time <b>Required</b></span>
+          <input name="birthTime" type="time" required />
         </label>
         <label>
-          <span>Birth location <em>Optional</em></span>
-          <input name="birthLocation" placeholder="City, region, country" type="text" maxLength={160} />
+          <span>Birth place <b>Required</b></span>
+          <input name="birthLocation" placeholder="City, region, country" type="text" required maxLength={160} autoComplete="address-level2" />
         </label>
       </div>
       <button disabled={calculating} type="submit">
-        {calculating ? "Calculating coordinates…" : "Decode your House →"}
+        {calculating ? "Entering…" : "Enter"}
       </button>
       {error && <p className="observer-form-error" role="alert">{error}</p>}
       <small>No email · No account · No server-side birth record</small>

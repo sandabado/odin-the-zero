@@ -17,8 +17,17 @@ export async function POST(request: Request) {
   if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || Number.isNaN(Date.parse(`${birthDate}T12:00:00Z`))) {
     return NextResponse.json({ error: "Please enter a valid birth date." }, { status: 400 });
   }
-  if (birthTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(birthTime)) {
+  if (!birthTime) {
+    return NextResponse.json({ error: "Please enter your birth time." }, { status: 400 });
+  }
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(birthTime)) {
     return NextResponse.json({ error: "Birth time must use HH:MM." }, { status: 400 });
+  }
+  if (!birthLocation) {
+    return NextResponse.json({ error: "Please enter your birth place." }, { status: 400 });
+  }
+  if (birthLocation.length > 160) {
+    return NextResponse.json({ error: "Birth place must be 160 characters or fewer." }, { status: 400 });
   }
 
   const reading = calculateDodecaReading({ birthDate, birthTime, birthLocation });

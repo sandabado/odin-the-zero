@@ -31,7 +31,7 @@ export default function ReadingResultPage() {
       <main className="observer-result-page is-empty">
         <h1>No reading found.</h1>
         <p>Your private result may have expired with this browser session.</p>
-        <Link href="/observer/reading">Take the reading →</Link>
+        <Link href="/observer">Enter your birth coordinates →</Link>
       </main>
     );
   }
@@ -39,16 +39,15 @@ export default function ReadingResultPage() {
   return (
     <main className="observer-result-page">
       <header>
-        <p>Your coordinates are</p>
-        <span>House {reading.house}</span>
+        <p>Your Whole Body</p>
+        <span>House {reading.house} · {reading.houseName}</span>
         <h1>{reading.archetype}</h1>
         <h2>{reading.element} · {reading.pillar}</h2>
         <small>{reading.confidenceLabel} alignment · {Math.round(reading.confidence)}% modeled confidence</small>
       </header>
       <BindReadingToWallet reading={reading} />
       <nav>
-        <Link href="/observer/reading">Recalculate</Link>
-        <Link href="/observer/quincunx">View Living Quincunx →</Link>
+        <Link href="/observer">Recalculate</Link>
       </nav>
     </main>
   );

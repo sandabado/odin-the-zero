@@ -218,7 +218,11 @@ export default function PillarAtlasLayer() {
   const pathname = usePathname();
   const theme = themeFor(pathname);
 
-  if (pathname === "/") return null;
+  if (
+    pathname === "/" ||
+    pathname === "/observer" ||
+    pathname.startsWith("/observer/")
+  ) return null;
 
   return <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-void">
     <Canvas camera={{ position: [0, 0, 8], fov: 48 }} dpr={[1, 1.25]}>

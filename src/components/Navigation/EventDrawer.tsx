@@ -68,7 +68,9 @@ export function EventDrawer() {
     pathname === "/reading" ||
     pathname.startsWith("/reading/") ||
     pathname === "/results" ||
-    pathname.startsWith("/results/");
+    pathname.startsWith("/results/") ||
+    pathname === "/observer" ||
+    pathname.startsWith("/observer/");
   const [open, setOpen] = useState(false);
   const [events, setEvents] = useState<UpcomingEvent[]>([]);
   const [activities, setActivities] = useState<PillarActivity[]>(DEFAULT_PILLAR_ACTIVITIES);
