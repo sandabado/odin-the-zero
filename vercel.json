@@ -1,3 +1,35 @@
 {
-  "framework": "nextjs"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": ".",
+      "framework": "nextjs",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "ephemeris",
+          "format": "url",
+          "env": "SWISSEPH_API_URL"
+        }
+      ]
+    },
+    "ephemeris": {
+      "root": "services/ephemeris",
+      "runtime": "container"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/ephemeris/(.*)",
+      "destination": {
+        "service": "ephemeris"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
+      }
+    }
+  ]
 }

@@ -21,7 +21,9 @@ curl -H "X-API-Key: local-development-key" "http://localhost:8787/natal?date=199
 
 ## Deployment contract
 
-Deploy the Docker service on a long-running Node-compatible platform. Set:
+The repository root configures this Docker app as the `ephemeris` service in a
+Vercel Services project. The frontend receives a private, deployment-aware
+`SWISSEPH_API_URL` through its service binding. Set:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
@@ -30,14 +32,16 @@ Deploy the Docker service on a long-running Node-compatible platform. Set:
 | `ALLOWED_ORIGINS` | Yes | Comma-separated browser origins, e.g. `https://wholebody.earth,https://www.wholebody.earth`. |
 | `PORT` | No | Defaults to `8787`. Most hosts set this automatically. |
 
-After deployment, configure the web app:
+Configure the shared project environment:
 
 ```bash
-SWISSEPH_API_URL=https://<your-ephemeris-service-domain>
+EPHEMERIS_API_KEY=<long-random-secret>
 SWISSEPH_API_KEY=<same value as EPHEMERIS_API_KEY>
 ```
 
-Set both variables in Vercel for Production and Preview. They are server-only; never prefix them with `NEXT_PUBLIC_`.
+Vercel injects `SWISSEPH_API_URL` from the service binding; do not add it
+manually there. The key variables are server-only and must never use the
+`NEXT_PUBLIC_` prefix.
 
 ## API contract
 
@@ -52,3 +56,8 @@ houseSystem=placidus    # optional
 ```
 
 The service derives an IANA timezone from the coordinates and converts local civil time to UTC before calculating a tropical natal chart. It rejects ambiguous or non-existent daylight-saving transition times instead of guessing. The website excludes time-bound placements when the optional birth time is omitted.
+
+The same endpoints are exposed through the deployment at
+`/api/ephemeris/health` and `/api/ephemeris/natal`. Vercel preserves that
+prefix when it selects the service, so the server normalizes both public and
+private-binding paths.

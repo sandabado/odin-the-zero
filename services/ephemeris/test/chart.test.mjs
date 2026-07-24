@@ -6,6 +6,7 @@ import {
   parseNatalRequest,
   zonedDateTimeToUtc,
 } from "../src/chart.mjs";
+import { normalizeServicePath } from "../src/routing.mjs";
 
 test("calculates a tropical natal chart with exact local-time conversion", () => {
   const chart = calculateNatalChart({
@@ -54,4 +55,11 @@ test("converts local civil time to UTC using the coordinate timezone", () => {
   });
   assert.equal(result.timeZone, "America/Los_Angeles");
   assert.equal(result.date.toISOString(), "1990-06-15T19:00:00.000Z");
+});
+
+test("normalizes Vercel's public service prefix without changing direct routes", () => {
+  assert.equal(normalizeServicePath("/api/ephemeris/health"), "/health");
+  assert.equal(normalizeServicePath("/api/ephemeris/natal"), "/natal");
+  assert.equal(normalizeServicePath("/natal"), "/natal");
+  assert.equal(normalizeServicePath("/api/ephemeris"), "/");
 });

@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { calculateNatalChart, InputError, parseNatalRequest } from "./chart.mjs";
+import { normalizeServicePath } from "./routing.mjs";
 
 const port = Number(process.env.PORT || 8787);
 const apiKey = process.env.EPHEMERIS_API_KEY || "";
@@ -60,6 +61,7 @@ function authorized(request) {
 
 const server = createServer((request, response) => {
   const url = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
+  const pathname = normalizeServicePath(url.pathname);
 
   if (request.method === "OPTIONS") {
     response.writeHead(204, { ...responseHeaders(request), "Access-Control-Allow-Headers": "Content-Type, X-API-Key", "Access-Control-Allow-Methods": "GET, OPTIONS" });
@@ -72,12 +74,12 @@ const server = createServer((request, response) => {
     return;
   }
 
-  if (url.pathname === "/health") {
+  if (pathname === "/health") {
     send(response, request, 200, { status: "ok", service: "wholebody-ephemeris", engine: "swisseph-1.2.2" });
     return;
   }
 
-  if (url.pathname !== "/natal") {
+  if (pathname !== "/natal") {
     send(response, request, 404, { error: "Not found." });
     return;
   }
