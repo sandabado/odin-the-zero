@@ -2,14 +2,27 @@
 
 import { useMemo, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
+import { getAddress } from "viem";
 import { WalletConnectButton } from "@/components/wallet/WalletConnectButton";
 import { buildReadingClaimMessage, type PublicReadingClaim } from "@/lib/wallet/reading-claim";
 import type { ReadingApplication } from "./DodecaReadingForm";
 
 type BindStatus = "idle" | "signing" | "verifying" | "bound" | "error";
 
-async function readingCommitment(reading: ReadingApplication) {
+function createCommitmentSalt() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+async function readingCommitment(
+  reading: ReadingApplication,
+  salt: string,
+) {
   const encoded = new TextEncoder().encode(JSON.stringify({
+    version: 1,
+    salt,
     house: reading.house,
     houseName: reading.houseName,
     element: reading.element,
@@ -40,6 +53,7 @@ export function BindReadingToWallet({ reading }: { reading: ReadingApplication }
     setError(null);
 
     try {
+      const signingAddress = getAddress(address);
       const nonceResponse = await fetch("/api/reading/bind/nonce", {
         method: "POST",
         cache: "no-store",
@@ -49,12 +63,13 @@ export function BindReadingToWallet({ reading }: { reading: ReadingApplication }
         throw new Error("Could not create a secure signing request.");
       }
 
-      const claimHash = await readingCommitment(reading);
+      const commitmentSalt = createCommitmentSalt();
+      const claimHash = await readingCommitment(reading, commitmentSalt);
       const issuedAt = new Date().toISOString();
       const expirationTime = nonceData.expiresAt;
       const message = buildReadingClaimMessage({
         domain: window.location.host,
-        address,
+        address: signingAddress,
         uri: window.location.origin,
         chainId,
         nonce: nonceData.nonce,
@@ -70,7 +85,7 @@ export function BindReadingToWallet({ reading }: { reading: ReadingApplication }
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          address,
+          address: signingAddress,
           signature,
           chainId,
           nonce: nonceData.nonce,
@@ -80,20 +95,25 @@ export function BindReadingToWallet({ reading }: { reading: ReadingApplication }
           reading: publicReading,
         }),
       });
-      const verified = (await verifyResponse.json()) as { bound?: boolean; error?: string };
-      if (!verifyResponse.ok || !verified.bound) {
+      const verified = (await verifyResponse.json()) as {
+        bound?: boolean;
+        boundAt?: string;
+        error?: string;
+        persisted?: boolean;
+      };
+      if (!verifyResponse.ok || !verified.bound || !verified.persisted) {
         throw new Error(verified.error || "The signature could not be verified.");
       }
 
       window.localStorage.setItem("wholebody:bound-reading", JSON.stringify({
-        address,
-        signature,
+        address: signingAddress,
         claimHash,
-        reading,
-        boundAt: new Date().toISOString(),
-        persisted: false,
+        commitmentSalt,
+        reading: publicReading,
+        boundAt: verified.boundAt ?? new Date().toISOString(),
+        persisted: true,
       }));
-      setBoundAddress(address);
+      setBoundAddress(signingAddress);
       setStatus("bound");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Signature rejected.");
@@ -121,9 +141,10 @@ export function BindReadingToWallet({ reading }: { reading: ReadingApplication }
         <p>House {reading.house} · {reading.archetype} is cryptographically claimed by this wallet.</p>
         <code>{boundAddress}</code>
         <div className="wallet-next-actions">
+          <a href="/observer/account">Open your account →</a>
           <a href={`/pillars/${reading.pillar.toLowerCase()}`}>Begin in {reading.pillar} →</a>
         </div>
-        <small>This Phase 1 binding is verified but stored only in this browser.</small>
+        <small>Public identity saved · Private birth coordinates stay in this browser</small>
       </section>
     );
   }

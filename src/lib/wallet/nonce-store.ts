@@ -1,29 +1,28 @@
-type NonceRecord = { expiresAt: number; used: boolean };
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const NONCE_TTL_MS = 5 * 60 * 1000;
 
-function nonceStore() {
-  const scope = globalThis as typeof globalThis & {
-    __wholeBodyReadingNonces?: Map<string, NonceRecord>;
-  };
-  scope.__wholeBodyReadingNonces ??= new Map();
-  return scope.__wholeBodyReadingNonces;
-}
-
-export function issueReadingNonce() {
-  const nonce = crypto.randomUUID().replaceAll("-", "");
-  const store = nonceStore();
-  const now = Date.now();
-  for (const [key, value] of store) {
-    if (value.expiresAt < now || value.used) store.delete(key);
+function requireAdminClient() {
+  const client = getSupabaseAdminClient();
+  if (!client) {
+    throw new Error("Supabase service-role credentials are not configured.");
   }
-  store.set(nonce, { expiresAt: now + NONCE_TTL_MS, used: false });
-  return { nonce, expiresAt: new Date(now + NONCE_TTL_MS).toISOString() };
+  return client;
 }
 
-export function consumeReadingNonce(nonce: string) {
-  const record = nonceStore().get(nonce);
-  if (!record || record.used || record.expiresAt < Date.now()) return false;
-  record.used = true;
-  return true;
+export async function issueReadingNonce() {
+  const supabase = requireAdminClient();
+  const nonce = crypto.randomUUID().replaceAll("-", "");
+  const now = Date.now();
+  const expiresAt = new Date(now + NONCE_TTL_MS).toISOString();
+  const { error } = await supabase.from("wallet_nonces").insert({
+    nonce,
+    expires_at: expiresAt,
+  });
+
+  if (error) {
+    throw new Error("Could not persist a wallet nonce.");
+  }
+
+  return { nonce, expiresAt };
 }

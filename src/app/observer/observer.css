@@ -92,6 +92,7 @@
 .observer-account-hero > p,
 .observer-account-wallet span,
 .observer-account-reading span,
+.observer-account-membership span,
 .observer-account-empty > span,
 .observer-account-actions span {
   color: #a99fe1;
@@ -215,6 +216,12 @@
   line-height: 1.6;
 }
 
+.observer-account-recorded {
+  margin: 20px 0 0;
+  color: #817b88;
+  font: 10px/1.7 var(--font-dm-mono), monospace;
+}
+
 .observer-account-empty,
 .observer-account-loading {
   margin-top: 14px;
@@ -237,10 +244,86 @@
   text-transform: uppercase;
 }
 
+.observer-account-retry {
+  display: block;
+  margin: 18px auto 0;
+  border: 0;
+  background: transparent;
+  color: #77717f;
+  cursor: pointer;
+  font: 9px var(--font-dm-mono), monospace;
+  letter-spacing: .08em;
+  text-decoration: underline;
+  text-transform: uppercase;
+}
+
 .observer-account-loading {
   color: #9d92d4;
   font: 10px var(--font-dm-mono), monospace;
   text-transform: uppercase;
+}
+
+.observer-account-membership {
+  margin-top: 14px;
+  border: 1px solid #3a3544;
+  background: rgba(13, 12, 18, .82);
+  padding: clamp(24px, 4vw, 36px);
+}
+
+.observer-account-membership > header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #3a3544;
+  padding-bottom: 22px;
+}
+
+.observer-account-membership h2 {
+  margin: 8px 0 0;
+  font: 500 30px/1 var(--font-cinzel), serif;
+  text-transform: capitalize;
+}
+
+.observer-account-membership > header > strong {
+  border: 1px solid rgba(255, 122, 114, .35);
+  padding: 8px 10px;
+  color: #ff9a94;
+  font: 10px var(--font-dm-mono), monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.observer-account-membership > header > strong[data-active="true"] {
+  border-color: rgba(184, 255, 90, .42);
+  color: #b8ff5a;
+}
+
+.observer-account-membership > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 22px;
+  background: #3a3544;
+}
+
+.observer-account-membership article {
+  min-width: 0;
+  background: #0d0c12;
+  padding: 20px 14px;
+  text-align: center;
+}
+
+.observer-account-membership article strong {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+  color: #f2eff9;
+  font: 500 clamp(15px, 2vw, 20px)/1.3 var(--font-cinzel), serif;
+}
+
+.observer-account-membership-empty {
+  padding-block: 36px;
 }
 
 .observer-account-actions {
@@ -281,6 +364,7 @@
   .observer-account-wallet { grid-template-columns: 1fr; }
   .observer-account-wallet .wallet-control { margin: 12px 0 0; }
   .observer-account-reading > div { grid-template-columns: repeat(2, 1fr); }
+  .observer-account-membership > div { grid-template-columns: 1fr; }
   .observer-account-actions { grid-template-columns: 1fr; }
 }
 

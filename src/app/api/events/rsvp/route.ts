@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       p_event_id: eventId,
       p_name: name,
       p_email: email,
-      p_phone: phone || null,
+      p_phone: phone || undefined,
       p_is_member: false,
       p_first_time: body.firstTime === true,
     });

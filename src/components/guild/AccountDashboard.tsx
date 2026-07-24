@@ -10,46 +10,48 @@ type AccountReading = {
   element: string;
   archetype: string;
   pillar: string;
+  bound_at: string;
 };
 
-type StoredReading = {
-  address?: string;
-  reading?: Partial<AccountReading>;
-  house?: number;
-  element?: string;
-  archetype?: string;
-  pillar?: string;
+type AccountMembership = {
+  status: string;
+  tier: string;
+  amount_cents: number | null;
+  currency: string | null;
+  started_at: string | null;
+  current_period_end: string | null;
+  canceled_at: string | null;
+  updated_at: string;
 };
 
-function parseReading(raw: string | null): {
-  address: string | null;
-  reading: AccountReading;
-} | null {
-  if (!raw) return null;
+type AccountData = {
+  walletAddress: string;
+  reading: AccountReading | null;
+  membership: AccountMembership | null;
+};
 
+type AccountResponse = Partial<AccountData> & {
+  error?: string;
+};
+
+function displayDate(value: string | null) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not available";
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+  }).format(date);
+}
+
+function displayPrice(amount: number | null, currency: string | null) {
+  if (amount === null || !currency) return "Not available";
   try {
-    const parsed = JSON.parse(raw) as StoredReading;
-    const candidate = parsed.reading ?? parsed;
-    if (
-      typeof candidate.house !== "number" ||
-      typeof candidate.element !== "string" ||
-      typeof candidate.archetype !== "string" ||
-      typeof candidate.pillar !== "string"
-    ) {
-      return null;
-    }
-
-    return {
-      address: typeof parsed.address === "string" ? parsed.address : null,
-      reading: {
-        house: candidate.house,
-        element: candidate.element,
-        archetype: candidate.archetype,
-        pillar: candidate.pillar,
-      },
-    };
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: currency.toUpperCase(),
+    }).format(amount / 100);
   } catch {
-    return null;
+    return `${amount / 100} ${currency.toUpperCase()}`;
   }
 }
 
@@ -59,29 +61,71 @@ export function AccountDashboard({
   checkoutReturned: boolean;
 }) {
   const { address, isConnected } = useAccount();
-  const [storedReading, setStoredReading] = useState<ReturnType<
-    typeof parseReading
-  > | null>(null);
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [account, setAccount] = useState<AccountData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const current = parseReading(
-        window.localStorage.getItem("wholebody:bound-reading"),
-      );
-      const legacy =
-        current ??
-        parseReading(window.localStorage.getItem("wholebody_reading"));
-      setStoredReading(legacy);
-      setHasLoaded(true);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
+    const controller = new AbortController();
 
-  const readingBelongsToConnectedWallet =
-    !storedReading?.address ||
-    !address ||
-    storedReading.address.toLowerCase() === address.toLowerCase();
+    async function loadAccount() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await fetch("/api/observer/account", {
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal,
+        });
+        const data = (await response.json()) as AccountResponse;
+        if (!response.ok) {
+          throw new Error(
+            data.error ||
+              (response.status === 401
+                ? "Verify your wallet from a reading to open this account."
+                : "Your account could not be loaded."),
+          );
+        }
+        if (
+          typeof data.walletAddress !== "string" ||
+          data.reading === undefined ||
+          data.membership === undefined
+        ) {
+          throw new Error("The account response was incomplete.");
+        }
+
+        setAccount({
+          walletAddress: data.walletAddress,
+          reading: data.reading,
+          membership: data.membership,
+        });
+      } catch (reason) {
+        if (controller.signal.aborted) return;
+        setAccount(null);
+        setError(
+          reason instanceof Error
+            ? reason.message
+            : "Your account could not be loaded.",
+        );
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void loadAccount();
+    return () => controller.abort();
+  }, [checkoutReturned, reloadKey]);
+
+  const connectedWalletMismatch = Boolean(
+    account?.walletAddress &&
+      address &&
+      account.walletAddress.toLowerCase() !== address.toLowerCase(),
+  );
+  const membershipIsActive =
+    account?.membership?.status === "active" ||
+    account?.membership?.status === "trialing";
 
   return (
     <main className="observer-account-page">
@@ -89,17 +133,22 @@ export function AccountDashboard({
         <p>Wallet-bound profile</p>
         <h1>Your Observer Account</h1>
         <span>
-          One public address. One private reading. One place to re-enter the
+          One public address. One private origin. One place to re-enter the
           field.
         </span>
       </header>
 
       {checkoutReturned ? (
         <section className="observer-account-success" role="status">
-          <strong>Guild checkout complete ✓</strong>
+          <strong>
+            {membershipIsActive
+              ? "Guild membership active ✓"
+              : "Guild checkout received"}
+          </strong>
           <p>
-            Stripe returned successfully. Phase 2 will display webhook-verified
-            subscription status here.
+            {membershipIsActive
+              ? "Your webhook-verified membership is now reflected in this account."
+              : "Stripe is synchronizing the verified membership record. Refresh in a moment if it does not appear yet."}
           </p>
         </section>
       ) : null}
@@ -107,69 +156,145 @@ export function AccountDashboard({
       <section className="observer-account-wallet">
         <div>
           <span>Identity</span>
-          <h2>{isConnected ? "Wallet connected" : "Connect your wallet"}</h2>
+          <h2>
+            {account
+              ? "Wallet verified"
+              : isConnected
+                ? "Wallet connected"
+                : "Connect your wallet"}
+          </h2>
           <p>
-            {address ??
+            {account?.walletAddress ??
+              address ??
               "Connect the wallet used to claim your Dodecanic reading."}
           </p>
         </div>
         <WalletConnectButton />
       </section>
 
-      {!hasLoaded ? (
-        <div className="observer-account-loading">Loading local reading…</div>
-      ) : storedReading ? (
+      {connectedWalletMismatch ? (
+        <p className="observer-account-warning" role="alert">
+          This account session belongs to a different wallet than the one
+          currently connected. Rebind a reading with the connected wallet
+          before making account changes.
+        </p>
+      ) : null}
+
+      {loading ? (
+        <div className="observer-account-loading">Loading verified account…</div>
+      ) : error ? (
+        <section className="observer-account-empty">
+          <span>Account verification required</span>
+          <h2>Bind your public reading.</h2>
+          <p>{error}</p>
+          <Link href="/observer/reading">Take or bind a reading →</Link>
+          <button
+            className="observer-account-retry"
+            type="button"
+            onClick={() => setReloadKey((current) => current + 1)}
+          >
+            Retry account lookup
+          </button>
+        </section>
+      ) : account?.reading ? (
         <section className="observer-account-reading">
           <header>
             <div>
               <span>Dodecanic identity</span>
-              <h2>House {storedReading.reading.house}</h2>
+              <h2>House {account.reading.house}</h2>
             </div>
-            <strong>{storedReading.reading.pillar}</strong>
+            <strong>{account.reading.pillar}</strong>
           </header>
           <div>
             <article>
               <span>House</span>
-              <strong>{storedReading.reading.house}</strong>
+              <strong>{account.reading.house}</strong>
             </article>
             <article>
               <span>Element</span>
-              <strong>{storedReading.reading.element}</strong>
+              <strong>{account.reading.element}</strong>
             </article>
             <article>
               <span>Archetype</span>
-              <strong>{storedReading.reading.archetype}</strong>
+              <strong>{account.reading.archetype}</strong>
             </article>
             <article>
               <span>Pillar</span>
-              <strong>{storedReading.reading.pillar}</strong>
+              <strong>{account.reading.pillar}</strong>
             </article>
           </div>
-          {!readingBelongsToConnectedWallet ? (
-            <p className="observer-account-warning" role="alert">
-              This browser reading was claimed by a different wallet. Reconnect
-              that wallet or take a new reading before joining the Guild.
-            </p>
-          ) : null}
+          <p className="observer-account-recorded">
+            Public result bound {displayDate(account.reading.bound_at)}. Birth
+            coordinates are not stored in this database record.
+          </p>
         </section>
       ) : (
         <section className="observer-account-empty">
           <span>No bound reading found</span>
           <h2>Decode your House first.</h2>
           <p>
-            Your reading remains private in this browser until you choose to
-            bind its public result to a wallet.
+            Your public result appears here after you verify its wallet claim.
+            Birth coordinates remain private in your browser.
           </p>
           <Link href="/observer/reading">Take the Dodecanic reading →</Link>
         </section>
       )}
+
+      {!loading && !error && account ? (
+        account.membership ? (
+          <section className="observer-account-membership">
+            <header>
+              <div>
+                <span>Guild membership</span>
+                <h2>{account.membership.tier}</h2>
+              </div>
+              <strong data-active={membershipIsActive}>
+                {account.membership.status}
+              </strong>
+            </header>
+            <div>
+              <article>
+                <span>Rate</span>
+                <strong>
+                  {displayPrice(
+                    account.membership.amount_cents,
+                    account.membership.currency,
+                  )}
+                </strong>
+              </article>
+              <article>
+                <span>Started</span>
+                <strong>{displayDate(account.membership.started_at)}</strong>
+              </article>
+              <article>
+                <span>Next billing</span>
+                <strong>
+                  {membershipIsActive
+                    ? displayDate(account.membership.current_period_end)
+                    : "Inactive"}
+                </strong>
+              </article>
+            </div>
+          </section>
+        ) : (
+          <section className="observer-account-empty observer-account-membership-empty">
+            <span>Guild membership inactive</span>
+            <h2>Enter the network when ready.</h2>
+            <p>
+              Membership status is populated only by verified Stripe webhook
+              events.
+            </p>
+            <Link href="/observer/guild">Join the Guild →</Link>
+          </section>
+        )
+      ) : null}
 
       <nav className="observer-account-actions" aria-label="Account actions">
         <Link href="/observer/quincunx">
           <span>Living instrument</span>
           <strong>Open the Quincunx →</strong>
         </Link>
-        {!checkoutReturned ? (
+        {!membershipIsActive ? (
           <Link href="/observer/guild">
             <span>Membership</span>
             <strong>Enter the Guild →</strong>
